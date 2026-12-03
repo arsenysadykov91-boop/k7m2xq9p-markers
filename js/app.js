@@ -123,6 +123,16 @@
       .join("")}</ol>`;
   };
 
+  const sourcesHtml = (n) => {
+    const list = n.sources || [];
+    if (!list.length) return "";
+    const note = window.LabMarkers.sourceNote || "";
+    const links = list
+      .map((s) => `<li><a href="${s.u}" target="_blank" rel="noopener noreferrer">${s.t}</a></li>`)
+      .join("");
+    return `<div class="sources"><p class="sources-note">${note}</p><ul class="sources-list">${links}</ul></div>`;
+  };
+
   const legacyPoints = (items) =>
     (items || []).map((item) => ({
       claim: item.cause || item.claim,
@@ -174,7 +184,10 @@
             <input data-f="target" type="number" value="${n.targetDefault}" min="${n.c0Min}" max="${n.c0Max}" step="${step}">
           </div>
         </div>
-        <div class="chart-panel"><canvas height="260"></canvas></div>
+        <div>
+          <div class="chart-panel"><canvas height="260"></canvas></div>
+          ${sourcesHtml(n)}
+        </div>
       </div>
       <div class="caveats">
         <div class="caveat-col">
