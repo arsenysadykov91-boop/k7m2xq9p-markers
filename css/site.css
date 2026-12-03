@@ -288,11 +288,11 @@ a { color: var(--brand); text-decoration-thickness: 1px; text-underline-offset: 
   max-height: 280px;
 }
 .sources {
-  margin-top: 14px;
-  padding: 14px 16px;
+  margin: 16px 0 0;
+  padding: 16px 18px;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.72);
+  background: #fff;
 }
 .sources-title {
   margin: 0 0 8px;

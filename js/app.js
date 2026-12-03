@@ -188,11 +188,9 @@
             <input data-f="target" type="number" value="${n.targetDefault}" min="${n.c0Min}" max="${n.c0Max}" step="${step}">
           </div>
         </div>
-        <div>
-          <div class="chart-panel"><canvas height="260"></canvas></div>
-          ${sourcesHtml(n)}
-        </div>
+        <div class="chart-panel"><canvas height="260"></canvas></div>
       </div>
+      ${sourcesHtml(n)}
       <div class="caveats">
         <div class="caveat-col">
           <h4>Приём не повышает показатель</h4>
