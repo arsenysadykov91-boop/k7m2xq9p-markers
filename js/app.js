@@ -130,7 +130,11 @@
     const links = list
       .map((s) => `<li><a href="${s.u}" target="_blank" rel="noopener noreferrer">${s.t}</a></li>`)
       .join("");
-    return `<div class="sources"><p class="sources-note">${note}</p><ul class="sources-list">${links}</ul></div>`;
+    return `<aside class="sources" aria-label="Источники модели">
+      <h4 class="sources-title">Источники модели</h4>
+      <p class="sources-note">${note}</p>
+      <ul class="sources-list">${links}</ul>
+    </aside>`;
   };
 
   const legacyPoints = (items) =>
