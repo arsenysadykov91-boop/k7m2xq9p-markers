@@ -51,6 +51,7 @@
       existing.data.datasets[0] = dataset;
       existing.data.datasets[1] = targetLine;
       existing.options.scales.x.max = days;
+      existing.resize();
       existing.update("none");
     } else {
       const chart = new Chart(canvas, {
@@ -97,6 +98,7 @@
     const daysEl = section.querySelector('[data-f="days"]');
     const targetEl = section.querySelector('[data-f="target"]');
     const canvas = section.querySelector("canvas");
+    const modelFold = section.querySelector('[data-fold="model"]');
 
     const redraw = () => {
       const c0 = Number(c0El.value);
@@ -110,7 +112,15 @@
       el.addEventListener("input", redraw);
       el.addEventListener("change", redraw);
     });
-    redraw();
+
+    if (modelFold) {
+      modelFold.addEventListener("toggle", () => {
+        if (modelFold.open) requestAnimationFrame(redraw);
+      });
+      if (modelFold.open) redraw();
+    } else {
+      redraw();
+    }
   };
 
   const pointsHtml = (items) => {
@@ -127,13 +137,11 @@
     const list = n.sources || [];
     if (!list.length) return "";
     const note = window.LabMarkers.sourceNote || "";
-    const links = list
-      .map((s) => `<li><a href="${s.u}" target="_blank" rel="noopener noreferrer">${s.t}</a></li>`)
-      .join("");
+    const items = list.map((s) => `<li>${s}</li>`).join("");
     return `<aside class="sources" aria-label="Источники модели">
       <h4 class="sources-title">Источники модели</h4>
       <p class="sources-note">${note}</p>
-      <ul class="sources-list">${links}</ul>
+      <ol class="sources-list">${items}</ol>
     </aside>`;
   };
 
@@ -157,7 +165,7 @@
 
     const density = n.density
       ? `<div class="density-wrap"><img src="${n.density}" alt="${n.marker}" loading="lazy"></div>`
-      : "";
+      : `<p class="muted-note">Нет графика выборки.</p>`;
 
     const step = n.c0Step ?? (n.c0Max - n.c0Min > 50 ? 1 : 0.1);
     const noRise = n.noRisePoints || legacyPoints(n.caveatsNoRise);
@@ -168,39 +176,47 @@
         <h2>${n.name}</h2>
         <div class="marker">${n.marker} · ${n.unit}</div>
       </div>
-      ${density}
-      <div class="calc">
-        <div class="fields">
-          <div class="field">
-            <label>Базовый уровень, ${n.unit}</label>
-            <input data-f="c0" type="number" value="${n.c0Default}" min="${n.c0Min}" max="${n.c0Max}" step="${step}">
+      <details class="fold">
+        <summary>Данные по реальной выборке</summary>
+        <div class="fold-body">${density}</div>
+      </details>
+      <details class="fold" data-fold="model">
+        <summary>Модель восполнения с возможными подводными камнями</summary>
+        <div class="fold-body">
+          <div class="calc">
+            <div class="fields">
+              <div class="field">
+                <label>Базовый уровень, ${n.unit}</label>
+                <input data-f="c0" type="number" value="${n.c0Default}" min="${n.c0Min}" max="${n.c0Max}" step="${step}">
+              </div>
+              <div class="field">
+                <label>Дозировка приёма, ${n.doseUnit}</label>
+                <input data-f="dose" type="number" value="${n.doseDefault}" min="${n.doseMin}" max="${n.doseMax}" step="${n.doseStep}">
+              </div>
+              <div class="field">
+                <label>Длительность приёма, дни</label>
+                <input data-f="days" type="number" value="${n.daysDefault}" min="7" max="365" step="1">
+              </div>
+              <div class="field">
+                <label>Целевой уровень, ${n.unit}</label>
+                <input data-f="target" type="number" value="${n.targetDefault}" min="${n.c0Min}" max="${n.c0Max}" step="${step}">
+              </div>
+            </div>
+            <div class="chart-panel"><canvas height="260"></canvas></div>
           </div>
-          <div class="field">
-            <label>Дозировка приёма, ${n.doseUnit}</label>
-            <input data-f="dose" type="number" value="${n.doseDefault}" min="${n.doseMin}" max="${n.doseMax}" step="${n.doseStep}">
-          </div>
-          <div class="field">
-            <label>Длительность приёма, дни</label>
-            <input data-f="days" type="number" value="${n.daysDefault}" min="7" max="365" step="1">
-          </div>
-          <div class="field">
-            <label>Целевой уровень, ${n.unit}</label>
-            <input data-f="target" type="number" value="${n.targetDefault}" min="${n.c0Min}" max="${n.c0Max}" step="${step}">
+          ${sourcesHtml(n)}
+          <div class="caveats">
+            <div class="caveat-col">
+              <h4>Приём не повышает показатель</h4>
+              ${pointsHtml(noRise)}
+            </div>
+            <div class="caveat-col">
+              <h4>Показатель растёт без восстановления функции</h4>
+              ${pointsHtml(falseRise)}
+            </div>
           </div>
         </div>
-        <div class="chart-panel"><canvas height="260"></canvas></div>
-      </div>
-      ${sourcesHtml(n)}
-      <div class="caveats">
-        <div class="caveat-col">
-          <h4>Приём не повышает показатель</h4>
-          ${pointsHtml(noRise)}
-        </div>
-        <div class="caveat-col">
-          <h4>Показатель растёт без восстановления функции</h4>
-          ${pointsHtml(falseRise)}
-        </div>
-      </div>
+      </details>
     `;
     main.appendChild(section);
     bindCalc(section, n);
